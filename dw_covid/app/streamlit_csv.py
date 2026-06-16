@@ -4,7 +4,14 @@ streamlit_csv.py — Dashboard CSV para análise COVID-19 (Baseline)
 Alternativa ao Data Warehouse que carrega dados diretamente de arquivo CSV
 usando Pandas. Ideal para prototipagem rápida e comparação de performance.
 """
+from pathlib import Path
+import sys
 
+ROOT_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT_DIR))
+print(ROOT_DIR)
+
+from etl import config
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -29,7 +36,7 @@ def load_parquet(path):
 # SEÇÃO: HEADER E KPIs
 # ============================================================================
 
-st.title("📊 Dashboard Parquet — COVID-19 (Espírito Santo)")
+st.title("📊 Dashboard — COVID-19 (Espírito Santo)")
 st.markdown("""
 Dashboard analítico de **leitura direta via Parquet** usando Pandas + PyArrow.  
 Compare performance e funcionalidades com a versão **Data Warehouse**.
