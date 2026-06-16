@@ -1,0 +1,17 @@
+# Dados
+data/*.csv
+data/*.parquet
+
+# Ambiente virtual
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Variáveis de ambiente
+.env
+
+# VSCode
+.vscode/

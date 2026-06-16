@@ -1,0 +1,20 @@
+[
+  {
+    "method": "csv_read",
+    "elapsed_s": 0.0044863224029541016,
+    "memory_rss_bytes": 110419968,
+    "rows": 5
+  },
+  {
+    "method": "dw_count",
+    "elapsed_s": 3.9484262466430664,
+    "memory_rss_bytes": 118743040,
+    "rows": 5
+  },
+  {
+    "method": "dw_sample",
+    "elapsed_s": 0.5970931053161621,
+    "memory_rss_bytes": 118829056,
+    "rows": 5
+  }
+]
