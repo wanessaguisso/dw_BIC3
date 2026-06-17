@@ -1,4 +1,5 @@
 import time
+import tempfile
 from pathlib import Path
 import utils
 try:
@@ -53,6 +54,7 @@ def load_staging_data():
         logger.info(f"Arquivo Parquet não encontrado; utilizando CSV de fallback: {csv_path}")
 
     start_time = time.time()
+    temp_csv_path = None
     
     try:
         conn = get_connection()
@@ -103,7 +105,20 @@ def load_staging_data():
             conn.commit()
         else:
             logger.info(f"Executando comando COPY a partir de {csv_path}...")
-            with open(csv_path, 'r', encoding='LATIN1') as f:
+            with tempfile.NamedTemporaryFile(mode='w', encoding='latin1', newline='', suffix='.csv', delete=False) as temp_file:
+                temp_csv_path = temp_file.name
+                sanitized_lines = 0
+
+                with open(csv_path, 'r', encoding='latin1', errors='replace') as source_file:
+                    for line in source_file:
+                        cleaned_line = line.replace('"', '')
+                        if cleaned_line != line:
+                            sanitized_lines += 1
+                        temp_file.write(cleaned_line)
+
+                logger.info(f"Arquivo CSV sanitizado: {sanitized_lines} linhas com aspas removidas.")
+
+            with open(temp_csv_path, 'r', encoding='latin1') as f:
                 cursor.copy_expert(
                     "COPY stg.notificacao_raw FROM STDIN WITH CSV HEADER DELIMITER ';' ENCODING 'LATIN1'",
                     f
@@ -126,6 +141,11 @@ def load_staging_data():
             cursor.close()
         if 'conn' in locals() and conn:
             conn.close()
+        if temp_csv_path:
+            try:
+                Path(temp_csv_path).unlink(missing_ok=True)
+            except Exception:
+                pass
             
     elapsed = time.time() - start_time
     logger.info(f"Tempo total carga Staging: {elapsed:.2f} segundos.")

@@ -13,13 +13,20 @@ $$ LANGUAGE plpgsql;
 CREATE OR REPLACE FUNCTION convert_date_sk(val TEXT) RETURNS INT AS $$
 DECLARE
     dt DATE;
+    sk_data INT;
 BEGIN
     IF val IS NULL OR val = '' OR val = 'Desconhecido' THEN
         RETURN -1;
     END IF;
     -- Tenta converter a data (supondo formato YYYY-MM-DD)
     dt := val::DATE;
-    RETURN TO_CHAR(dt, 'YYYYMMDD')::INT;
+    sk_data := TO_CHAR(dt, 'YYYYMMDD')::INT;
+
+    IF EXTRACT(YEAR FROM dt) BETWEEN 2019 AND 2030 THEN
+        RETURN sk_data;
+    END IF;
+
+    RETURN -1;
 EXCEPTION WHEN OTHERS THEN
     RETURN -1;
 END;

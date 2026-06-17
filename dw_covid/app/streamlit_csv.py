@@ -8,10 +8,9 @@ from pathlib import Path
 import sys
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT_DIR))
-print(ROOT_DIR)
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
-from etl import config
 import streamlit as st
 import pandas as pd
 import numpy as np
